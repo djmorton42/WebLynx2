@@ -102,6 +102,3 @@ properties:
   - key: defaultStrokeColor
     type: color
     value: '#ffffff'
-  - key: finishedText
-    type: string
-    value: '-'

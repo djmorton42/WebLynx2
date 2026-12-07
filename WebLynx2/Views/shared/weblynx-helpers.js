@@ -12,7 +12,7 @@
 
 window.WebLynx = window.WebLynx || {};
 
-/** Last viewConfig applied from a race-data response (used by finishedText helpers). */
+/** Last viewConfig applied from a race-data response (used by lane color helpers). */
 WebLynx._viewConfig = {};
 
 /** Last flat keyValues from a race-data response (fallback for interval config keys). */
@@ -83,9 +83,17 @@ WebLynx.getStrokeColor = function(config, lane) {
     || '#ffffff';
 };
 
-WebLynx.getFinishedText = function(config) {
-  const cfg = config || WebLynx._viewConfig || {};
-  return cfg.finishedText != null && cfg.finishedText !== '' ? cfg.finishedText : '-';
+/** Shown in place of a lap count once a skater has finished, unless a view passes its own. */
+WebLynx.DEFAULT_FINISHED_TEXT = '-';
+
+/** Escape text for safe insertion with innerHTML. */
+WebLynx.escapeHtml = function(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 };
 
 /**
@@ -260,13 +268,15 @@ WebLynx.formatRaceTime = function(timeSpanString) {
  * Lap Display Functions
  */
 
-WebLynx.formatLapsDisplay = function(lapsRemaining, raceStatus, halfLapModeEnabled, hasFirstCrossing) {
+/**
+ * @param {string} [finishedText] shown once the skater has finished; defaults to "-".
+ */
+WebLynx.formatLapsDisplay = function(lapsRemaining, raceStatus, halfLapModeEnabled, hasFirstCrossing, finishedText = WebLynx.DEFAULT_FINISHED_TEXT) {
   if (lapsRemaining === null || lapsRemaining === undefined) {
     return '-';
   }
 
   let displayValue = lapsRemaining;
-  const finishedText = WebLynx.getFinishedText();
 
   if (halfLapModeEnabled) {
     if (raceStatus === 'NotStarted' || raceStatus === 0) {
@@ -299,13 +309,18 @@ WebLynx.formatLapsDisplay = function(lapsRemaining, raceStatus, halfLapModeEnabl
   return displayValue.toString();
 };
 
-WebLynx.formatLapsDisplayHTML = function(lapsRemaining, raceStatus, halfLapModeEnabled, hasFirstCrossing) {
+/**
+ * Like formatLapsDisplay, but returns HTML with the half lap in a .half-lap-fraction span.
+ * @param {string} [finishedText] shown once the skater has finished; defaults to "-".
+ */
+WebLynx.formatLapsDisplayHTML = function(lapsRemaining, raceStatus, halfLapModeEnabled, hasFirstCrossing, finishedText = WebLynx.DEFAULT_FINISHED_TEXT) {
   if (lapsRemaining === null || lapsRemaining === undefined) {
     return '-';
   }
 
+  // finishedText may come from configuration and is returned as HTML.
+  finishedText = WebLynx.escapeHtml(finishedText);
   let displayValue = lapsRemaining;
-  const finishedText = WebLynx.getFinishedText();
 
   if (halfLapModeEnabled) {
     if (raceStatus === 'NotStarted' || raceStatus === 0) {
