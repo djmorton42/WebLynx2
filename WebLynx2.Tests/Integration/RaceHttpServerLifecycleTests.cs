@@ -50,6 +50,23 @@ public class RaceHttpServerLifecycleTests
     }
 
     [Fact]
+    public async Task Stop_WithStalledRequest_DoesNotWaitForHostDefaultTimeout()
+    {
+        var port = GetFreePort();
+        await using var context = await CreateStartedServerAsync(port);
+
+        // Headers never completed, so Kestrel considers the request in flight.
+        using var stalled = new TcpClient();
+        await stalled.ConnectAsync(IPAddress.Loopback, port);
+        await stalled.GetStream().WriteAsync("GET / HTTP/1.1\r\nHost: x\r\n"u8.ToArray());
+        await Task.Delay(300);
+
+        await context.Server.StopAsync().WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.False(context.Server.IsRunning);
+    }
+
+    [Fact]
     public async Task StartTwice_ThrowsOrNoopsSafely()
     {
         var port = GetFreePort();
