@@ -92,12 +92,18 @@ public sealed class ViewPropertyRow : INotifyPropertyChanged
         }
     }
 
-    public decimal IntegerValue
+    /// <summary>
+    /// Nullable because the editor reports null while its text is empty. Null leaves <see cref="Value"/>
+    /// unchanged; rejecting it would raise a validation error that resizes the row and drops focus.
+    /// </summary>
+    public decimal? IntegerValue
     {
         get => int.TryParse(Value, out var parsed) ? parsed : 0m;
         set
         {
-            var normalized = ((int)value).ToString();
+            if (value is null)
+                return;
+            var normalized = ((int)value.Value).ToString();
             if (_value == normalized)
                 return;
             _value = normalized;

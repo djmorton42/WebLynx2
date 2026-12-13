@@ -15,6 +15,7 @@
                        Minimum="-999999"
                        Maximum="999999"
                        FormatString="0"
+                       LostFocus="IntegerEditor_OnLostFocus"
                        VerticalAlignment="Center"
                        MinHeight="22" />
 

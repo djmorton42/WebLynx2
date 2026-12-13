@@ -11,6 +11,13 @@ public partial class ViewPropertyValueEditor : UserControl
         InitializeComponent();
     }
 
+    /// <summary>Shows the retained value again if the user leaves the number blank.</summary>
+    private void IntegerEditor_OnLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (sender is NumericUpDown { Value: null } editor && DataContext is ViewPropertyRow row)
+            editor.SetCurrentValue(NumericUpDown.ValueProperty, row.IntegerValue);
+    }
+
     private void PickColor_OnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not ViewPropertyRow row)

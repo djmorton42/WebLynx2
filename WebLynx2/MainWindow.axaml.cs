@@ -26,6 +26,10 @@ public partial class MainWindow : Window
 {
     private const string AllViewsFilterItem = "All";
 
+    private static readonly TimeSpan ExitStopTimeout = TimeSpan.FromSeconds(5);
+
+    private bool _closeInProgress;
+    private bool _readyToClose;
     private bool _portFieldSync;
     private bool _pollingIntervalSync;
     private bool _delayedDisplaySync;
@@ -604,29 +608,70 @@ public partial class MainWindow : Window
 
     private void ExitButton_OnClick(object? sender, RoutedEventArgs e) => Close();
 
-    private void MainWindow_OnClosing(object? sender, WindowClosingEventArgs e)
+    private async void MainWindow_OnClosing(object? sender, WindowClosingEventArgs e)
     {
-        _raceStateRefreshTimer.Stop();
-
-        if (_tcpServer is not null)
+        // Nothing to stop, already stopped, or the OS is shutting down and must not be held up.
+        if (_readyToClose || _tcpServer is null || e.CloseReason == WindowCloseReason.OSShutdown)
         {
-            _tcpServer.StopAsync().GetAwaiter().GetResult();
-            _tcpServer = null;
+            _raceStateRefreshTimer.Stop();
+            return;
         }
 
-        if (_httpServer is not null)
+        // Keep the window open while we ask and then stop the servers without blocking the UI
+        // thread. Close() is called again once they are down.
+        e.Cancel = true;
+        if (_closeInProgress)
+            return;
+
+        _closeInProgress = true;
+        try
         {
-            _httpServer.StopAsync().GetAwaiter().GetResult();
-            _httpServer = null;
+            // A dialog owned by a minimized window is hidden along with it (e.g. Close from the taskbar).
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+            Activate();
+
+            if (!await ShowConfirmDialogAsync(
+                    "The server is running. Exiting will disconnect FinishLynx and stop serving race data to overlays.\n\nExit anyway?",
+                    "Exit"))
+            {
+                return;
+            }
+
+            IsEnabled = false;
+            Title = "WebLynx2 – Shutting down…";
+            _raceStateRefreshTimer.Stop();
+            await StopServicesForExitAsync();
+            _readyToClose = true;
+        }
+        finally
+        {
+            _closeInProgress = false;
         }
 
-        if (_unofficialResultsPoller is not null)
-        {
-            _unofficialResultsPoller.StopAsync().GetAwaiter().GetResult();
-            _unofficialResultsPoller = null;
-        }
+        Close();
+    }
 
-        DisposeRaceFeed();
+    /// <summary>Stops all services off the UI thread, giving up after <see cref="ExitStopTimeout"/>.</summary>
+    private async Task StopServicesForExitAsync()
+    {
+        var tcpServer = _tcpServer;
+        var httpServer = _httpServer;
+        var poller = _unofficialResultsPoller;
+
+        try
+        {
+            await Task.WhenAll(
+                    Task.Run(() => poller?.StopAsync() ?? Task.CompletedTask),
+                    Task.Run(() => httpServer?.StopAsync() ?? Task.CompletedTask),
+                    Task.Run(() => tcpServer?.StopAsync() ?? Task.CompletedTask))
+                .WaitAsync(ExitStopTimeout);
+        }
+        catch (Exception ex)
+        {
+            // A failed or slow stop must not prevent the app from exiting.
+            _raceLogFactory?.CreateLogger<MainWindow>().LogWarning(ex, "Services did not stop cleanly on exit");
+        }
     }
 
     private async void StartServerButton_OnClick(object? sender, RoutedEventArgs e)
@@ -941,6 +986,48 @@ public partial class MainWindow : Window
 
         return int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out port)
                && port is >= 1 and <= 65535;
+    }
+
+    private async Task<bool> ShowConfirmDialogAsync(string message, string confirmText)
+    {
+        var confirm = new Button { Content = confirmText, MinWidth = 80 };
+        var cancel = new Button { Content = "Cancel", MinWidth = 80, IsCancel = true, IsDefault = true };
+
+        var dialog = new Window
+        {
+            Title = "WebLynx2",
+            Width = 440,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(20),
+                Spacing = 14,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = message,
+                        TextWrapping = TextWrapping.Wrap,
+                        MaxWidth = 400
+                    },
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        Spacing = 8,
+                        Children = { confirm, cancel }
+                    }
+                }
+            }
+        };
+
+        confirm.Click += (_, _) => dialog.Close(true);
+        cancel.Click += (_, _) => dialog.Close(false);
+
+        // Closing the dialog from its title bar yields default(bool), i.e. not confirmed.
+        return await dialog.ShowDialog<bool>(this);
     }
 
     private async Task ShowErrorDialogAsync(string message)

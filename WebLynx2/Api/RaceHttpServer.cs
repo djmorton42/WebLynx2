@@ -11,6 +11,12 @@ namespace WebLynx2.Api;
 
 public sealed class RaceHttpServer : IAsyncDisposable
 {
+    /// <summary>
+    /// How long in-flight requests get to finish on stop before their connections are aborted.
+    /// The host default is 30 seconds, which a single stalled client can use up entirely.
+    /// </summary>
+    private static readonly TimeSpan StopGracePeriod = TimeSpan.FromSeconds(2);
+
     private readonly ILogger<RaceHttpServer> _logger;
     private readonly RaceHttpApp _app;
     private readonly object _gate = new();
@@ -106,7 +112,15 @@ public sealed class RaceHttpServer : IAsyncDisposable
 
         try
         {
-            await webApp.StopAsync().ConfigureAwait(false);
+            using var graceCts = new CancellationTokenSource(StopGracePeriod);
+            try
+            {
+                await webApp.StopAsync(graceCts.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (graceCts.IsCancellationRequested)
+            {
+                _logger.LogWarning("Race HTTP server aborted connections that did not finish in time");
+            }
         }
         finally
         {
