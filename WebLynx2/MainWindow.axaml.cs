@@ -176,7 +176,7 @@ public partial class MainWindow : Window
     {
         _allViewPropertyRows.Clear();
         foreach (var entry in catalog.OrderBy(e => e.Key, StringComparer.OrdinalIgnoreCase))
-            _allViewPropertyRows.Add(new ViewPropertyRow(entry.Key, entry.Value, entry.Type, entry.Sources));
+            _allViewPropertyRows.Add(new ViewPropertyRow(entry.Key, entry.Value, entry.Type, entry.Sources, entry.Options, entry.Help));
     }
 
     private void LoadedViewsListBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e) =>

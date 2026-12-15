@@ -72,7 +72,9 @@ public static class ViewPropertiesYamlParser
             {
                 Key = key,
                 Value = value,
-                Type = type
+                Type = type,
+                Options = type == ViewPropertyType.Enum ? NormalizeOptions(item.Options) : Array.Empty<string>(),
+                Help = string.IsNullOrWhiteSpace(item.Help) ? null : item.Help.Trim()
             };
         }
 
@@ -91,6 +93,7 @@ public static class ViewPropertiesYamlParser
             "integer" or "int" => Set(ViewPropertyType.Integer, out type),
             "boolean" or "bool" => Set(ViewPropertyType.Boolean, out type),
             "color" => Set(ViewPropertyType.Color, out type),
+            "enum" => Set(ViewPropertyType.Enum, out type),
             _ => false
         };
     }
@@ -99,6 +102,20 @@ public static class ViewPropertiesYamlParser
     {
         type = value;
         return true;
+    }
+
+    /// <summary>Trims options and drops blanks and duplicates, keeping the file's order.</summary>
+    private static IReadOnlyList<string> NormalizeOptions(List<object?>? raw)
+    {
+        if (raw is null || raw.Count == 0)
+            return Array.Empty<string>();
+
+        return raw
+            .Select(o => o?.ToString()?.Trim())
+            .Where(o => !string.IsNullOrEmpty(o))
+            .Select(o => o!)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
     }
 
     private static string NormalizeValue(object? raw, ViewPropertyType type)
@@ -141,5 +158,7 @@ public static class ViewPropertiesYamlParser
         public string Key { get; set; } = string.Empty;
         public string Type { get; set; } = "string";
         public object? Value { get; set; }
+        public List<object?>? Options { get; set; }
+        public string? Help { get; set; }
     }
 }

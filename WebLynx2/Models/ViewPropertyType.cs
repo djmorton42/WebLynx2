@@ -5,5 +5,6 @@ public enum ViewPropertyType
     String,
     Integer,
     Boolean,
-    Color
+    Color,
+    Enum
 }

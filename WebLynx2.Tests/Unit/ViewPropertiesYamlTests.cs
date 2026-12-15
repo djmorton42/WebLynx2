@@ -133,3 +133,126 @@ public class ViewDiscoveryServiceYamlTests
         }
     }
 }
+
+public class ViewPropertyEnumAndHelpTests
+{
+    [Fact]
+    public void ParseFile_ReadsEnumOptionsAndHelp()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "view_yaml_enum_" + Guid.NewGuid().ToString("N") + ".yaml");
+        File.WriteAllText(path, """
+            properties:
+              - key: sortOrder
+                type: enum
+                options: [place, lane, ' name ', place, '']
+                value: lane
+                help: How racers are ordered on the board.
+              - key: fastUpdateInterval
+                type: integer
+                value: 50
+            """);
+
+        try
+        {
+            var map = ViewPropertiesYamlParser.ParseFile(path).ToDictionary(e => e.Key, StringComparer.Ordinal);
+
+            Assert.Equal(ViewPropertyType.Enum, map["sortOrder"].Type);
+            Assert.Equal(new[] { "place", "lane", "name" }, map["sortOrder"].Options);
+            Assert.Equal("lane", map["sortOrder"].Value);
+            Assert.Equal("How racers are ordered on the board.", map["sortOrder"].Help);
+            Assert.Empty(map["fastUpdateInterval"].Options);
+            Assert.Null(map["fastUpdateInterval"].Help);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Upsert_KeepsOptionsAndHelp()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "view_yaml_enum_edit_" + Guid.NewGuid().ToString("N") + ".yaml");
+        File.WriteAllText(path, """
+            properties:
+              - key: sortOrder
+                type: enum
+                options: [place, lane]
+                value: place
+                help: How racers are ordered.
+              - key: fastUpdateInterval
+                type: integer
+                value: 50
+                help: Poll interval in ms.
+            """);
+
+        try
+        {
+            ViewPropertiesYamlFileEditor.Upsert(path, "sortOrder", "lane", ViewPropertyType.Enum);
+            ViewPropertiesYamlFileEditor.Upsert(path, "fastUpdateInterval", "75", ViewPropertyType.Integer);
+
+            var map = ViewPropertiesYamlParser.ParseFile(path).ToDictionary(e => e.Key, StringComparer.Ordinal);
+            Assert.Equal("lane", map["sortOrder"].Value);
+            Assert.Equal(ViewPropertyType.Enum, map["sortOrder"].Type);
+            Assert.Equal(new[] { "place", "lane" }, map["sortOrder"].Options);
+            Assert.Equal("How racers are ordered.", map["sortOrder"].Help);
+            Assert.Equal("75", map["fastUpdateInterval"].Value);
+            Assert.Equal("Poll interval in ms.", map["fastUpdateInterval"].Help);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void DiscoverViews_ViewOverrideInheritsSharedOptionsAndHelp()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "WebLynx2ViewEnum_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(root, "sample_view"));
+        File.WriteAllText(Path.Combine(root, "sample_view", "template.html"), "<html></html>");
+        File.WriteAllText(Path.Combine(root, ViewPropertiesFiles.FileName), """
+            properties:
+              - key: sortOrder
+                type: enum
+                options: [place, lane]
+                value: place
+                help: How racers are ordered.
+              - key: noOptions
+                type: enum
+                value: anything
+              - key: badValue
+                type: enum
+                options: [a, b]
+                value: c
+            """);
+        File.WriteAllText(Path.Combine(root, "sample_view", ViewPropertiesFiles.FileName), """
+            properties:
+              - key: sortOrder
+                type: enum
+                value: lane
+            """);
+
+        try
+        {
+            var discovery = new ViewDiscoveryService(root);
+            discovery.DiscoverViews();
+            var catalog = discovery.LastPropertyCatalog.ToDictionary(p => p.Key, StringComparer.Ordinal);
+
+            Assert.Equal(ViewPropertyType.Enum, catalog["sortOrder"].Type);
+            Assert.Equal("lane", catalog["sortOrder"].Value);
+            Assert.Equal(new[] { "place", "lane" }, catalog["sortOrder"].Options);
+            Assert.Equal("How racers are ordered.", catalog["sortOrder"].Help);
+
+            Assert.Equal(ViewPropertyType.String, catalog["noOptions"].Type);
+            Assert.Equal("anything", catalog["noOptions"].Value);
+
+            Assert.Equal(ViewPropertyType.Enum, catalog["badValue"].Type);
+            Assert.Equal("a", catalog["badValue"].Value);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+}
