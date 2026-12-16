@@ -1,0 +1,266 @@
+<!-- Shared styles: cards, text roles, chips, the navigation rail, lists and status dots. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Rounder, roomier controls than the theme's defaults. -->
+    <Style Selector="Button, TextBox, ComboBox, NumericUpDown">
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBox, ComboBox, NumericUpDown">
+        <Setter Property="MinHeight" Value="34" />
+    </Style>
+
+    <!-- A white card on the window background. -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="18" />
+    </Style>
+
+    <!-- Text roles. -->
+    <Style Selector="TextBlock.screenTitle">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource TextStrongBrush}" />
+    </Style>
+    <Style Selector="TextBlock.cardTitle">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource TextStrongBrush}" />
+    </Style>
+    <!-- A small heading over a value or a field. -->
+    <Style Selector="TextBlock.label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector=":is(TextBlock).mono">
+        <Setter Property="FontFamily" Value="Consolas, Menlo, Monaco, monospace" />
+    </Style>
+    <Style Selector="TextBox.mono">
+        <Setter Property="FontFamily" Value="Consolas, Menlo, Monaco, monospace" />
+    </Style>
+
+    <!-- A small rounded tag. The colour classes set its background; its TextBlock takes the matching text colour. -->
+    <Style Selector="Border.chip">
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Background" Value="{StaticResource NeutralBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.chip > TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource NeutralTextBrush}" />
+    </Style>
+    <Style Selector="Border.chip.info">
+        <Setter Property="Background" Value="{StaticResource InfoBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.chip.info > TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource InfoTextBrush}" />
+    </Style>
+    <Style Selector="Border.chip.success">
+        <Setter Property="Background" Value="{StaticResource SuccessBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.chip.success > TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource SuccessTextBrush}" />
+    </Style>
+    <Style Selector="Border.chip.warning">
+        <Setter Property="Background" Value="{StaticResource WarningBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.chip.warning > TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource WarningTextBrush}" />
+    </Style>
+
+    <!-- A small "?" circle that shows help text on hover. -->
+    <Style Selector="Border.helpIcon">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="BorderThickness" Value="1.2" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Help" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.helpIcon > TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.helpIcon:pointerover">
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+    </Style>
+    <Style Selector="Border.helpIcon:pointerover > TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+
+    <!-- The items of the navigation rail. -->
+    <Style Selector="RadioButton.nav">
+        <Setter Property="Foreground" Value="{StaticResource NeutralTextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        CornerRadius="8"
+                        Height="40"
+                        Padding="12,0">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      FontSize="14"
+                                      FontWeight="SemiBold"
+                                      VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.nav:pointerover">
+        <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+    </Style>
+    <Style Selector="RadioButton.nav:checked">
+        <Setter Property="Background" Value="{StaticResource SelectedBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource AccentStrongBrush}" />
+    </Style>
+
+    <!-- A list of cards' rows (the views list): no box around it, rounded rows, ice-blue selection. -->
+    <Style Selector="ListBox.plain">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.plain ListBoxItem">
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.plain ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.plain ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SelectedBackgroundBrush}" />
+    </Style>
+    <Style Selector="ListBox.plain ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#C9E5F7" />
+    </Style>
+
+    <!-- The white status cards on the band. -->
+    <Style Selector="Border.bandCard">
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+
+    <!-- A channel that is receiving data pulses gently. -->
+    <Style Selector="Ellipse.live">
+        <Style.Animations>
+            <Animation Duration="0:0:1.6" IterationCount="Infinite">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="50%">
+                    <Setter Property="Opacity" Value="0.35" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!-- The server button on the band: red text while running, solid green to start. -->
+    <Style Selector="Button.serverStop">
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
+        <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.serverStop:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#FDEDEC" />
+        <Setter Property="BorderBrush" Value="#FDEDEC" />
+        <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}" />
+    </Style>
+    <Style Selector="Button.serverStart">
+        <Setter Property="Background" Value="{StaticResource StartButtonBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource StartButtonBrush}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.serverStart:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource StartButtonPointerOverBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource StartButtonPointerOverBrush}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <!-- Buttons on the dark unsaved-changes bar. -->
+    <Style Selector="Button.onDark">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource SaveBarBorderBrush}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.onDark:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#25323F" />
+        <Setter Property="BorderBrush" Value="{StaticResource SaveBarBorderBrush}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <!-- A favourite announcement: a full-width button that shows both lines. -->
+    <Style Selector="Button.favourite">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="10,8" />
+    </Style>
+    <Style Selector="Button.favourite:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+    </Style>
+    <!-- Exit, at the foot of the nav rail. Quiet until hovered, then red. -->
+    <Style Selector="Button.railExit">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.railExit:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#FDEDEC" />
+        <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}" />
+    </Style>
+
+    <Style Selector="Button.iconOnly">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.iconOnly:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource RowHoverBrush}" />
+    </Style>
+</Styles>

@@ -4,642 +4,827 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="using:WebLynx2"
         xmlns:controls="using:WebLynx2.Controls"
-        mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="792"
+        xmlns:utilities="using:WebLynx2.Utilities"
+        mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="860"
         x:Class="WebLynx2.MainWindow"
         x:DataType="local:MainWindow"
         Title="WebLynx2"
         Icon="/Assets/logo.ico"
-        Width="1400" Height="792"
-        MinWidth="820"
-        FontSize="12"
+        Width="1400" Height="860"
+        MinWidth="1000" MinHeight="640"
+        FontSize="13"
+        Foreground="{StaticResource TextStrongBrush}"
+        Background="{StaticResource AppBackgroundBrush}"
         WindowStartupLocation="CenterScreen">
-    <Window.Resources>
-        <SolidColorBrush x:Key="StatusNotListeningBrush" Color="#B71C1C" />
-        <SolidColorBrush x:Key="StatusListeningBrush" Color="#E65100" />
-        <SolidColorBrush x:Key="StatusConnectedBrush" Color="#1B5E20" />
-        <SolidColorBrush x:Key="StatusBadgeForegroundBrush" Color="#FFFFFF" />
-    </Window.Resources>
-    <DockPanel Margin="10">
-        <StackPanel DockPanel.Dock="Bottom"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Center"
-                    Margin="0,10,0,0"
-                    Spacing="8">
-            <Button Content="Save Changes"
-                    MinWidth="100"
-                    Click="SaveChanges_OnClick" />
-            <Button Content="Exit"
-                    MinWidth="100"
-                    Click="ExitButton_OnClick" />
-        </StackPanel>
 
-        <TabControl>
-            <TabItem Header="Configuration">
-        <Grid RowDefinitions="Auto,*"
-              RowSpacing="10"
-              HorizontalAlignment="Stretch"
-              VerticalAlignment="Stretch"
-              MinHeight="0">
-            <Grid Grid.Row="0"
-                  ColumnDefinitions="*,380"
-                  ColumnSpacing="10"
-                  HorizontalAlignment="Stretch"
-                  VerticalAlignment="Stretch">
-            <!-- Event Configuration (left) -->
-            <Border Grid.Column="0"
-                    BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="10,8"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch">
-                <StackPanel Spacing="6">
-                    <TextBlock Text="Event Configuration"
-                               FontWeight="SemiBold" />
-                    <Grid ColumnDefinitions="Auto,*"
-                          ColumnSpacing="8"
-                          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
-                          RowSpacing="4">
-                        <TextBlock Grid.Row="0" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="Event Title" />
-                        <TextBox x:Name="EventTitleTextBox"
-                                 Grid.Row="0" Grid.Column="1"
-                                 VerticalAlignment="Center" />
-
-                        <TextBlock Grid.Row="1" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="Event Subtitle" />
-                        <TextBox x:Name="EventSubtitleTextBox"
-                                 Grid.Row="1" Grid.Column="1"
-                                 VerticalAlignment="Center" />
-
-                        <TextBlock Grid.Row="2" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="Delayed Lap Display (s)" />
-                        <NumericUpDown x:Name="DelayedDisplaySecondsNumericUpDown"
-                                       Grid.Row="2" Grid.Column="1"
-                                       Width="120"
-                                       HorizontalAlignment="Left"
-                                       VerticalAlignment="Center"
-                                       Minimum="0"
-                                       Maximum="60"
-                                       Increment="1"
-                                       Value="5"
-                                       FormatString="N0"
-                                       ShowButtonSpinner="True"
-                                       ClipValueToMinMax="True" />
-
-                        <TextBlock Grid.Row="3" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="Lynx People File" />
-                        <Grid Grid.Row="3"
-                              Grid.Column="1"
-                              ColumnDefinitions="*,Auto"
-                              ColumnSpacing="6">
-                            <TextBox x:Name="PeopleFilePathTextBox"
-                                     Grid.Column="0"
-                                     VerticalAlignment="Center" />
-                            <Button Grid.Column="1"
-                                    Content="Browse…"
-                                    MinWidth="70"
-                                    VerticalAlignment="Center"
-                                    Click="PeopleFilePathBrowse_OnClick" />
-                        </Grid>
-
-                        <TextBlock Grid.Row="4"
-                                   Grid.Column="0"
-                                   Grid.ColumnSpan="2"
-                                   Text="Results Configuration"
-                                   FontWeight="SemiBold"
-                                   HorizontalAlignment="Left"
-                                   Margin="0,4,0,0" />
-
-                        <TextBlock Grid.Row="5" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="Unofficial Results Path" />
-                        <Grid Grid.Row="5"
-                              Grid.Column="1"
-                              ColumnDefinitions="*,Auto"
-                              ColumnSpacing="6">
-                            <TextBox x:Name="UnofficialResultsPathTextBox"
-                                     Grid.Column="0"
-                                     VerticalAlignment="Center" />
-                            <Button Grid.Column="1"
-                                    Content="Browse…"
-                                    MinWidth="70"
-                                    VerticalAlignment="Center"
-                                    Click="UnofficialResultsPathBrowse_OnClick" />
-                        </Grid>
-
-                        <TextBlock Grid.Row="6" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="Official Results Path"
-                                   Opacity="0.5" />
-                        <Grid Grid.Row="6"
-                              Grid.Column="1"
-                              ColumnDefinitions="*,Auto"
-                              ColumnSpacing="6">
-                            <TextBox x:Name="OfficialResultsPathTextBox"
-                                     Grid.Column="0"
-                                     VerticalAlignment="Center"
-                                     IsEnabled="False" />
-                            <Button Grid.Column="1"
-                                    Content="Browse…"
-                                    MinWidth="70"
-                                    VerticalAlignment="Center"
-                                    IsEnabled="False"
-                                    Click="OfficialResultsPathBrowse_OnClick" />
-                        </Grid>
-
-                        <TextBlock Grid.Row="7" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="File Encoding" />
-                        <ComboBox x:Name="FileEncodingComboBox"
-                                  Grid.Row="7" Grid.Column="1"
-                                  HorizontalAlignment="Left"
-                                  VerticalAlignment="Center"
-                                  SelectedIndex="0">
-                            <ComboBoxItem Content="ISO-8859-1" />
-                            <ComboBoxItem Content="UTF-8" />
-                            <ComboBoxItem Content="Windows-1252" />
-                        </ComboBox>
-
-                        <TextBlock Grid.Row="8" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="Results Polling Interval (s)" />
-                        <NumericUpDown x:Name="ResultsPollingIntervalNumericUpDown"
-                                       Grid.Row="8" Grid.Column="1"
-                                       Width="120"
-                                       HorizontalAlignment="Left"
-                                       VerticalAlignment="Center"
-                                       Minimum="1"
-                                       Maximum="3600"
-                                       Increment="1"
-                                       Value="1"
-                                       FormatString="N0"
-                                       ShowButtonSpinner="True"
-                                       ClipValueToMinMax="True" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <!-- Server Configuration (right) -->
-            <Border Grid.Column="1"
-                    BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="10,8"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch">
-                <StackPanel Spacing="6">
-                    <TextBlock Text="Server Configuration"
-                               FontWeight="SemiBold" />
-                    <Grid ColumnDefinitions="Auto,*"
-                          ColumnSpacing="8"
-                          RowDefinitions="Auto,Auto,Auto,Auto"
-                          RowSpacing="4">
-                        <TextBlock Grid.Row="0" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="FinishLynx Results Port" />
-                        <TextBox x:Name="ResultsPortTextBox"
-                                 Grid.Row="0" Grid.Column="1"
-                                 VerticalAlignment="Center" />
-
-                        <TextBlock Grid.Row="1" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="FinishLynx Clock Port" />
-                        <TextBox x:Name="ClockPortTextBox"
-                                 Grid.Row="1" Grid.Column="1"
-                                 VerticalAlignment="Center" />
-
-                        <TextBlock Grid.Row="2" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="HTTP Port" />
-                        <TextBox x:Name="HttpPortTextBox"
-                                 Grid.Row="2" Grid.Column="1"
-                                 VerticalAlignment="Center" />
-
-                        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
-                                    Orientation="Horizontal"
-                                    HorizontalAlignment="Right"
-                                    Margin="0,2,0,0"
-                                    Spacing="6">
-                            <Button x:Name="StartServerButton"
-                                    Content="Start Server"
-                                    MinWidth="90"
-                                    Click="StartServerButton_OnClick" />
-                            <Button x:Name="StopServerButton"
-                                    Content="Stop Server"
-                                    MinWidth="90"
-                                    IsEnabled="False"
-                                    Click="StopServerButton_OnClick" />
-                        </StackPanel>
-                    </Grid>
-
-                    <TextBlock Text="Network Addresses"
-                               FontWeight="SemiBold"
-                               Margin="0,4,0,0" />
-                    <ItemsControl ItemsSource="{Binding NetworkAddresses}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding}"
-                                           FontFamily="Menlo, Monaco, Consolas, monospace"
-                                           FontSize="11"
-                                           Margin="0,0,0,1" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <TextBlock x:Name="NoNetworkAddressesTextBlock"
-                               Text="No active network adapters found."
-                               Opacity="0.75"
-                               IsVisible="False" />
-
-                    <TextBlock Text="Status"
-                               FontWeight="SemiBold"
-                               Margin="0,4,0,0" />
-                    <Grid ColumnDefinitions="Auto,*"
-                          ColumnSpacing="8"
-                          RowDefinitions="Auto,Auto,Auto"
-                          RowSpacing="4">
-                        <TextBlock Grid.Row="0" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="Results Status" />
-                        <Border x:Name="ResultsStatusBadge"
-                                Grid.Row="0" Grid.Column="1"
-                                Background="{StaticResource StatusNotListeningBrush}"
-                                CornerRadius="3"
-                                Padding="6,2"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center">
-                            <TextBlock x:Name="ResultsStatusTextBlock"
-                                       Text="Not Listening"
-                                       Foreground="{StaticResource StatusBadgeForegroundBrush}"
-                                       FontWeight="SemiBold" />
-                        </Border>
-
-                        <TextBlock Grid.Row="1" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="Clock Status" />
-                        <Border x:Name="ClockStatusBadge"
-                                Grid.Row="1" Grid.Column="1"
-                                Background="{StaticResource StatusNotListeningBrush}"
-                                CornerRadius="3"
-                                Padding="6,2"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center">
-                            <TextBlock x:Name="ClockStatusTextBlock"
-                                       Text="Not Listening"
-                                       Foreground="{StaticResource StatusBadgeForegroundBrush}"
-                                       FontWeight="SemiBold" />
-                        </Border>
-
-                        <TextBlock Grid.Row="2" Grid.Column="0"
-                                   VerticalAlignment="Center"
-                                   Text="HTTP Status" />
-                        <Border x:Name="HttpStatusBadge"
-                                Grid.Row="2" Grid.Column="1"
-                                Background="{StaticResource StatusNotListeningBrush}"
-                                CornerRadius="3"
-                                Padding="6,2"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center">
-                            <TextBlock x:Name="HttpStatusTextBlock"
-                                       Text="Not Listening"
-                                       Foreground="{StaticResource StatusBadgeForegroundBrush}"
-                                       FontWeight="SemiBold" />
-                        </Border>
-                    </Grid>
-                </StackPanel>
-            </Border>
-            </Grid>
-
-            <!-- View Configuration (full width) -->
-            <Border Grid.Row="1"
-                    BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="10,8"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    MinHeight="0">
-                <Grid RowDefinitions="Auto,*"
-                      ColumnDefinitions="*,*"
-                      ColumnSpacing="10"
-                      MinHeight="0">
-                    <TextBlock Grid.Row="0"
-                               Grid.Column="0"
-                               Grid.ColumnSpan="2"
-                               Text="View Configuration"
-                               FontWeight="SemiBold"
-                               Margin="0,0,0,6" />
-
-                    <!-- Same header row height on both columns so list tops align -->
-                    <Grid Grid.Row="1"
-                          Grid.Column="0"
-                          RowDefinitions="Auto,*"
-                          RowSpacing="4"
-                          VerticalAlignment="Stretch"
-                          MinHeight="0">
-                        <Grid Grid.Row="0"
-                              MinHeight="24"
-                              VerticalAlignment="Top">
-                            <TextBlock Text="Loaded Views"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </Grid>
-                        <ListBox x:Name="LoadedViewsListBox"
-                                 Grid.Row="1"
-                                 ItemsSource="{Binding LoadedViews}"
-                                 MinHeight="0"
-                                 HorizontalAlignment="Stretch"
-                                 VerticalAlignment="Stretch"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                 Padding="0,0,0,4"
-                                 SelectionChanged="LoadedViewsListBox_OnSelectionChanged">
-                            <ListBox.Styles>
-                                <Style Selector="ListBoxItem">
-                                    <Setter Property="Padding" Value="4,1" />
-                                    <Setter Property="MinHeight" Value="0" />
-                                </Style>
-                            </ListBox.Styles>
-                        </ListBox>
-                    </Grid>
-
-                    <Grid Grid.Row="1"
-                          Grid.Column="1"
-                          RowDefinitions="Auto,*"
-                          RowSpacing="4"
-                          VerticalAlignment="Stretch"
-                          MinHeight="0">
-                        <Grid Grid.Row="0"
-                              MinHeight="24"
-                              VerticalAlignment="Top">
-                            <TextBlock Text="View Properties"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </Grid>
-                        <ListBox Grid.Row="1"
-                                 ItemsSource="{Binding ViewProperties}"
-                                 MinHeight="0"
-                                 HorizontalAlignment="Stretch"
-                                 VerticalAlignment="Stretch"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                 Padding="0,0,0,4">
-                            <ListBox.Styles>
-                                <Style Selector="ListBoxItem">
-                                    <Setter Property="Padding" Value="4,1" />
-                                    <Setter Property="MinHeight" Value="0" />
-                                </Style>
-                            </ListBox.Styles>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate DataType="local:ViewPropertyRow">
-                                    <Grid ColumnDefinitions="2*,2*,3*"
-                                          ColumnSpacing="6"
-                                          Background="Transparent"
-                                          ToolTip.Tip="{Binding Help}">
-                                        <Grid Grid.Column="0"
-                                              ColumnDefinitions="*,Auto"
-                                              ColumnSpacing="4">
-                                            <TextBox Grid.Column="0"
-                                                     Text="{Binding Key}"
-                                                     Watermark="Key"
-                                                     VerticalAlignment="Center"
-                                                     MinHeight="22"
-                                                     IsReadOnly="True" />
-                                            <Border Grid.Column="1"
-                                                    IsVisible="{Binding HasHelp}"
-                                                    Width="16"
-                                                    Height="16"
-                                                    CornerRadius="8"
-                                                    BorderThickness="1"
-                                                    BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                                                    VerticalAlignment="Center"
-                                                    Cursor="Help">
-                                                <TextBlock Text="?"
-                                                           FontSize="10"
-                                                           FontWeight="SemiBold"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center"
-                                                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
-                                            </Border>
-                                        </Grid>
-                                        <controls:ViewPropertyValueEditor Grid.Column="1"
-                                                                            VerticalAlignment="Center"
-                                                                            DataContext="{Binding}" />
-                                        <TextBlock Grid.Column="2"
-                                                   Text="{Binding SourcesSummary}"
-                                                   VerticalAlignment="Center"
-                                                   TextWrapping="Wrap"
-                                                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                                                   FontSize="11" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
-                </Grid>
-            </Border>
-        </Grid>
-            </TabItem>
-
-            <TabItem Header="Announcements">
-                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                        BorderThickness="1"
-                        CornerRadius="4"
-                        Padding="10,8"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Top">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="Forced Announcement"
-                                   FontWeight="SemiBold" />
-                        <TextBlock Text="When applied, this text is published on race-data instead of the FinishLynx announcement. Clear to resume FinishLynx messages."
-                                   TextWrapping="Wrap"
-                                   Opacity="0.85"
-                                   FontSize="11" />
-                        <TextBox x:Name="ForcedAnnouncementTextBox"
-                                 AcceptsReturn="True"
-                                 TextWrapping="Wrap"
-                                 MinHeight="90"
-                                 Watermark="Override announcement shown on the announcements view"
-                                 TextChanged="ForcedAnnouncementTextBox_OnTextChanged" />
-                        <StackPanel Orientation="Horizontal"
-                                    Spacing="6">
-                            <Button Content="Apply"
-                                    MinWidth="70"
-                                    Click="ForcedAnnouncementApply_OnClick" />
-                            <Button Content="Clear"
-                                    MinWidth="70"
-                                    Click="ForcedAnnouncementClear_OnClick" />
-                            <Button Content="Add to Favourites"
-                                    MinWidth="100"
-                                    Click="AnnouncementAddFavourite_OnClick" />
-                            <Button x:Name="AnnouncementRemoveFavouriteButton"
-                                    Content="Remove From Favourites"
-                                    MinWidth="120"
-                                    IsVisible="False"
-                                    Click="AnnouncementRemoveFavourite_OnClick" />
-                            <TextBlock x:Name="ForcedAnnouncementStatusTextBlock"
-                                       VerticalAlignment="Center"
-                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                                       FontSize="11"
-                                       Text="" />
-                        </StackPanel>
-                        <ComboBox x:Name="AnnouncementFavouritesComboBox"
-                                  HorizontalAlignment="Stretch"
-                                  PlaceholderText="Select from favorites"
-                                  SelectionChanged="AnnouncementFavouritesComboBox_OnSelectionChanged" />
+    <DockPanel>
+        <!-- ===== Status band ===== -->
+        <Border DockPanel.Dock="Top"
+                Background="{StaticResource BarBackgroundBrush}"
+                Padding="20,12">
+            <Grid x:Name="BandGrid"
+                  ColumnDefinitions="Auto,*,Auto,Auto"
+                  ColumnSpacing="24">
+                <!-- Race number tile -->
+                <Border Grid.Column="0"
+                        Background="#FFFFFF"
+                        CornerRadius="8"
+                        MinWidth="76"
+                        Padding="12,5,12,6"
+                        VerticalAlignment="Center">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="RACE"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   LetterSpacing="1"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock x:Name="RaceNumberTextBlock"
+                                   Text="–"
+                                   FontSize="30"
+                                   FontWeight="ExtraBold"
+                                   LineHeight="32"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   HorizontalAlignment="Center" />
                     </StackPanel>
                 </Border>
-            </TabItem>
 
-            <TabItem Header="Race State">
-                <Grid RowDefinitions="Auto,Auto,*"
-                      RowSpacing="8"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Stretch">
-                    <Border Grid.Row="0"
-                            BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                            BorderThickness="1"
-                            CornerRadius="4"
-                            Padding="10,8">
-                        <Grid ColumnDefinitions="Auto,*"
-                              ColumnSpacing="10"
-                              RowDefinitions="Auto,Auto,Auto,Auto"
-                              RowSpacing="4">
-                            <TextBlock Grid.Row="0" Grid.Column="0"
-                                       Text="Race Status"
-                                       FontWeight="SemiBold" />
-                            <TextBlock x:Name="RaceStatusTextBlock"
-                                       Grid.Row="0" Grid.Column="1"
-                                       FontFamily="Menlo, Monaco, Consolas, monospace" />
+                <!-- Race name -->
+                <StackPanel Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                    <TextBlock x:Name="RaceTitleTextBlock"
+                               Text="No race yet"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               Foreground="#FFFFFF"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="RaceSubtitleTextBlock"
+                               Text="Start the server to receive races from FinishLynx"
+                               FontSize="12"
+                               Foreground="#FFFFFF"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0"
-                                       Text="Clock"
-                                       FontWeight="SemiBold" />
-                            <TextBlock x:Name="RaceClockTextBlock"
-                                       Grid.Row="1" Grid.Column="1"
-                                       FontFamily="Menlo, Monaco, Consolas, monospace" />
+                <!-- Race clock -->
+                <TextBlock x:Name="RaceClockTextBlock"
+                           Grid.Column="2"
+                           Text="0:00.0"
+                           FontSize="40"
+                           FontWeight="Bold"
+                           FontFeatures="+tnum"
+                           MinWidth="130"
+                           TextAlignment="Right"
+                           VerticalAlignment="Center"
+                           Foreground="{StaticResource BarMutedTextBrush}" />
 
-                            <TextBlock Grid.Row="2" Grid.Column="0"
-                                       Text="Event"
-                                       FontWeight="SemiBold" />
-                            <TextBlock x:Name="RaceEventTextBlock"
-                                       Grid.Row="2" Grid.Column="1"
-                                       TextWrapping="Wrap" />
-
-                            <TextBlock Grid.Row="3" Grid.Column="0"
-                                       Text="Feed Status"
-                                       FontWeight="SemiBold" />
-                            <TextBlock x:Name="RaceFeedStatusTextBlock"
-                                       Grid.Row="3" Grid.Column="1"
-                                       Opacity="0.85" />
-                        </Grid>
+                <!-- Channels and the server button -->
+                <StackPanel Grid.Column="3"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Center">
+                    <Border x:Name="ClockChannelCard" Classes="bandCard"
+                            ToolTip.Tip="FinishLynx running time">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Ellipse x:Name="ClockChannelDot" Width="9" Height="9"
+                                     Fill="{StaticResource OffDotBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Clock" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ClockChannelLabel" Text="Stopped" FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
                     </Border>
+                    <Border x:Name="ResultsChannelCard" Classes="bandCard"
+                            ToolTip.Tip="FinishLynx live results">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Ellipse x:Name="ResultsChannelDot" Width="9" Height="9"
+                                     Fill="{StaticResource OffDotBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Results" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ResultsChannelLabel" Text="Stopped" FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="WebChannelCard" Classes="bandCard"
+                            ToolTip.Tip="Web server for views">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Ellipse x:Name="WebChannelDot" Width="9" Height="9"
+                                     Fill="{StaticResource OffDotBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Web" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock x:Name="WebChannelLabel" Text="Stopped" FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="ServerToggleButton"
+                            Classes="serverStart"
+                            Height="38"
+                            Margin="4,0,0,0"
+                            Click="ServerToggleButton_OnClick">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <controls:StrokeIcon Data="{StaticResource IconPower}" Width="16" Height="16"
+                                                 StrokeThickness="2.4" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ServerToggleText" Text="Start server" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
 
-                    <Border Grid.Row="1"
-                            BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                            BorderThickness="1"
-                            CornerRadius="4"
-                            Padding="10,8">
+        <!-- ===== Announcement override banner ===== -->
+        <Border x:Name="OverrideBanner"
+                DockPanel.Dock="Top"
+                IsVisible="False"
+                Background="{StaticResource WarningBackgroundBrush}"
+                BorderBrush="{StaticResource WarningBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="20,10">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
+                <controls:StrokeIcon Grid.Column="0"
+                                     Data="{StaticResource IconAnnouncement}"
+                                     Foreground="{StaticResource WarningTextBrush}"
+                                     VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Text="Announcement override on air"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource WarningTextBrush}"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="OverrideBannerText"
+                           Grid.Column="2"
+                           Foreground="{StaticResource WarningTextBrush}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="3"
+                        Content="Clear override"
+                        MinHeight="30"
+                        Click="ForcedAnnouncementClear_OnClick" />
+            </Grid>
+        </Border>
+
+        <Grid ColumnDefinitions="232,*">
+            <!-- ===== Navigation rail ===== -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource RailBackgroundBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,0,1,0"
+                    Padding="12,16">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Spacing="4">
+                        <Border BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="8,2,8,12"
+                                Margin="0,0,0,8">
+                            <StackPanel Spacing="3">
+                                <TextBlock x:Name="MeetTitleTextBlock"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           TextWrapping="Wrap" />
+                                <TextBlock x:Name="MeetSubtitleTextBlock"
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <RadioButton x:Name="NavSettings" Classes="nav" GroupName="Nav" IsChecked="True"
+                                     IsCheckedChanged="Nav_OnIsCheckedChanged">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <controls:StrokeIcon Data="{StaticResource IconSettings}" VerticalAlignment="Center" />
+                                <TextBlock Text="Settings" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavLive" Classes="nav" GroupName="Nav"
+                                     IsCheckedChanged="Nav_OnIsCheckedChanged">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <controls:StrokeIcon Data="{StaticResource IconLive}" VerticalAlignment="Center" />
+                                <TextBlock Text="Live race" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavViews" Classes="nav" GroupName="Nav"
+                                     IsCheckedChanged="Nav_OnIsCheckedChanged">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <controls:StrokeIcon Data="{StaticResource IconViews}" VerticalAlignment="Center" />
+                                <TextBlock Text="Views" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavAnnouncements" Classes="nav" GroupName="Nav"
+                                     IsCheckedChanged="Nav_OnIsCheckedChanged">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <controls:StrokeIcon Data="{StaticResource IconAnnouncement}" VerticalAlignment="Center" />
+                                <TextBlock Text="Announcements" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <!-- Docked first, so it sits below the views page card. -->
+                    <Button x:Name="ExitButton"
+                            DockPanel.Dock="Bottom"
+                            Classes="railExit"
+                            Margin="0,8,0,0"
+                            Click="ExitButton_OnClick">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <controls:StrokeIcon Data="{StaticResource IconPower}" VerticalAlignment="Center" />
+                            <TextBlock Text="Exit WebLynx2" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Border DockPanel.Dock="Bottom"
+                            Classes="card"
+                            Padding="12"
+                            VerticalAlignment="Bottom">
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Announcement"
-                                       FontWeight="SemiBold" />
-                            <TextBlock x:Name="RaceAnnouncementTextBlock"
-                                       TextWrapping="Wrap"
-                                       MinHeight="16"
-                                       FontFamily="Menlo, Monaco, Consolas, monospace" />
+                            <TextBlock Classes="label" Text="Views page" />
+                            <SelectableTextBlock x:Name="ViewsPageUrlTextBlock"
+                                                 Classes="mono"
+                                                 FontSize="12"
+                                                 TextWrapping="Wrap" />
+                            <TextBlock x:Name="ViewsPageHintTextBlock"
+                                       Classes="hint" />
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Row="2"
-                            BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                            BorderThickness="1"
-                            CornerRadius="4"
-                            Padding="10,8"
-                            VerticalAlignment="Stretch">
-                        <Grid RowDefinitions="Auto,Auto,*"
-                              RowSpacing="4">
-                            <TextBlock Grid.Row="0"
-                                       Text="Racers"
-                                       FontWeight="SemiBold" />
-                            <Grid Grid.Row="1"
-                                  ColumnDefinitions="40,2*,2*,50,50,60,80,80,55"
-                                  ColumnSpacing="8"
-                                  Margin="4,0,4,0">
-                                <TextBlock Grid.Column="0" Text="Lane" FontWeight="SemiBold" Opacity="0.8" />
-                                <TextBlock Grid.Column="1" Text="Name" FontWeight="SemiBold" Opacity="0.8" />
-                                <TextBlock Grid.Column="2" Text="Affiliation" FontWeight="SemiBold" Opacity="0.8" />
-                                <TextBlock Grid.Column="3" Text="Place" FontWeight="SemiBold" Opacity="0.8" />
-                                <TextBlock Grid.Column="4" Text="Laps" FontWeight="SemiBold" Opacity="0.8" />
-                                <TextBlock Grid.Column="5" Text="Delayed" FontWeight="SemiBold" Opacity="0.8"
-                                           ToolTip.Tip="Lap count shown after Delayed Lap Display delay" />
-                                <TextBlock Grid.Column="6" Text="Split" FontWeight="SemiBold" Opacity="0.8"
-                                           ToolTip.Tip="Cumulative split time" />
-                                <TextBlock Grid.Column="7" Text="Final" FontWeight="SemiBold" Opacity="0.8" />
-                                <TextBlock Grid.Column="8" Text="Done" FontWeight="SemiBold" Opacity="0.8" />
-                            </Grid>
-                            <ListBox Grid.Row="2"
-                                     ItemsSource="{Binding RaceRacers}"
-                                     MinHeight="160"
-                                     HorizontalAlignment="Stretch"
-                                     VerticalAlignment="Stretch">
-                                <ListBox.Styles>
-                                    <Style Selector="ListBoxItem">
-                                        <Setter Property="Padding" Value="4,1" />
-                                        <Setter Property="MinHeight" Value="0" />
-                                    </Style>
-                                </ListBox.Styles>
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate DataType="local:RaceRacerDisplayRow">
-                                        <Grid ColumnDefinitions="40,2*,2*,50,50,60,80,80,55"
-                                              ColumnSpacing="8">
-                                            <TextBlock Grid.Column="0"
-                                                       Text="{Binding Lane}"
-                                                       FontFamily="Menlo, Monaco, Consolas, monospace"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1"
-                                                       Text="{Binding Name}"
-                                                       VerticalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="2"
-                                                       Text="{Binding Affiliation}"
-                                                       VerticalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       Opacity="0.85" />
-                                            <TextBlock Grid.Column="3"
-                                                       Text="{Binding Place}"
-                                                       FontFamily="Menlo, Monaco, Consolas, monospace"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="4"
-                                                       Text="{Binding LapsRemaining}"
-                                                       FontFamily="Menlo, Monaco, Consolas, monospace"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="5"
-                                                       Text="{Binding DelayedLapsRemaining}"
-                                                       FontFamily="Menlo, Monaco, Consolas, monospace"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="6"
-                                                       Text="{Binding Split}"
-                                                       FontFamily="Menlo, Monaco, Consolas, monospace"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="7"
-                                                       Text="{Binding FinalTime}"
-                                                       FontFamily="Menlo, Monaco, Consolas, monospace"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="8"
-                                                       Text="{Binding Finished}"
+                    <Panel />
+                </DockPanel>
+            </Border>
+
+            <!-- ===== Screens ===== -->
+            <Grid Grid.Column="1" RowDefinitions="*,Auto">
+                <Panel Grid.Row="0">
+
+                    <!-- Settings -->
+                    <ScrollViewer x:Name="SettingsScreen">
+                        <StackPanel Margin="24,20,24,24" Spacing="16" MaxWidth="1100" HorizontalAlignment="Stretch">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                                <!-- Event -->
+                                <Border Grid.Column="0" Classes="card" VerticalAlignment="Top">
+                                    <StackPanel Spacing="14">
+                                        <TextBlock Classes="cardTitle" Text="Event" />
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Classes="label" Text="Title" />
+                                            <TextBox x:Name="EventTitleTextBox" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Classes="label" Text="Subtitle" />
+                                            <TextBox x:Name="EventSubtitleTextBox" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Classes="label" Text="Delayed lap display" />
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <NumericUpDown x:Name="DelayedDisplaySecondsNumericUpDown"
+                                                               Width="120"
+                                                               Minimum="0"
+                                                               Maximum="60"
+                                                               Increment="1"
+                                                               Value="5"
+                                                               FormatString="N0"
+                                                               ShowButtonSpinner="True"
+                                                               ClipValueToMinMax="True" />
+                                                <TextBlock Classes="hint"
+                                                           Text="seconds behind the live lap count"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Server -->
+                                <Border Grid.Column="1" Classes="card" VerticalAlignment="Top">
+                                    <StackPanel Spacing="14">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Classes="cardTitle" Text="Server" />
+                                            <TextBlock x:Name="PortsLockedNote"
+                                                       Grid.Column="1"
+                                                       Classes="hint"
+                                                       Text="Stop the server to change ports"
+                                                       IsVisible="False"
                                                        VerticalAlignment="Center" />
                                         </Grid>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
+                                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                                            <StackPanel Grid.Column="0" Spacing="6">
+                                                <TextBlock Classes="label" Text="Clock port" />
+                                                <TextBox x:Name="ClockPortTextBox" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="6">
+                                                <TextBlock Classes="label" Text="Results port" />
+                                                <TextBox x:Name="ResultsPortTextBox" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Spacing="6">
+                                                <TextBlock Classes="label" Text="Web (HTTP) port" />
+                                                <TextBox x:Name="HttpPortTextBox" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Classes="label" Text="This computer's addresses" />
+                                            <ItemsControl ItemsSource="{Binding NetworkAddresses}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Spacing="4" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="utilities:NetworkAddressEntry">
+                                                        <Border Background="{StaticResource WellBackgroundBrush}"
+                                                                CornerRadius="8"
+                                                                Padding="10,7">
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                                                <SelectableTextBlock Classes="mono"
+                                                                                     Text="{Binding Address}"
+                                                                                     FontSize="12" />
+                                                                <TextBlock Grid.Column="1"
+                                                                           Classes="hint"
+                                                                           Text="{Binding Description}"
+                                                                           TextAlignment="Right"
+                                                                           TextTrimming="CharacterEllipsis"
+                                                                           TextWrapping="NoWrap" />
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock x:Name="NoNetworkAddressesTextBlock"
+                                                       Classes="hint"
+                                                       Text="No active network adapters found."
+                                                       IsVisible="False" />
+                                            <TextBlock Classes="hint"
+                                                       Text="In FinishLynx, set each scoreboard's IP address to one of these. Use 127.0.0.1 when FinishLynx runs on this computer." />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- FinishLynx files -->
+                            <Border Classes="card">
+                                <StackPanel Spacing="14">
+                                    <TextBlock Classes="cardTitle" Text="FinishLynx files" />
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="label" Text="Lynx people file" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <TextBox x:Name="PeopleFilePathTextBox" Classes="mono" FontSize="12" />
+                                            <Button Grid.Column="1" Content="Browse…" Click="PeopleFilePathBrowse_OnClick" />
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="label" Text="Unofficial results folder" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <TextBox x:Name="UnofficialResultsPathTextBox" Classes="mono" FontSize="12" />
+                                            <Button Grid.Column="1" Content="Browse…" Click="UnofficialResultsPathBrowse_OnClick" />
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6" Opacity="0.55"
+                                                ToolTip.Tip="Official results are not used yet.">
+                                        <TextBlock Classes="label" Text="Official results folder (not used yet)" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <TextBox x:Name="OfficialResultsPathTextBox" Classes="mono" FontSize="12" IsEnabled="False" />
+                                            <Button Grid.Column="1" Content="Browse…" IsEnabled="False"
+                                                    Click="OfficialResultsPathBrowse_OnClick" />
+                                        </Grid>
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                                        <StackPanel Grid.Column="0" Spacing="6">
+                                            <TextBlock Classes="label" Text="File encoding" />
+                                            <ComboBox x:Name="FileEncodingComboBox"
+                                                      MinWidth="200"
+                                                      SelectedIndex="0">
+                                                <ComboBoxItem Content="ISO-8859-1" />
+                                                <ComboBoxItem Content="UTF-8" />
+                                                <ComboBoxItem Content="Windows-1252" />
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="6">
+                                            <TextBlock Classes="label" Text="Check for new results every" />
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <NumericUpDown x:Name="ResultsPollingIntervalNumericUpDown"
+                                                               Width="120"
+                                                               Minimum="1"
+                                                               Maximum="3600"
+                                                               Increment="1"
+                                                               Value="1"
+                                                               FormatString="N0"
+                                                               ShowButtonSpinner="True"
+                                                               ClipValueToMinMax="True" />
+                                                <TextBlock Classes="hint" Text="seconds" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Live race -->
+                    <ScrollViewer x:Name="LiveScreen" IsVisible="False">
+                        <StackPanel Margin="24,20,24,24" Spacing="16">
+                            <Border x:Name="LiveStoppedNotice" Classes="card" Padding="16,12"
+                                    Background="{StaticResource WellBackgroundBrush}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="The server is stopped." FontWeight="SemiBold" FontSize="14" />
+                                        <TextBlock Classes="hint"
+                                                   Text="FinishLynx cannot connect and views will not update until you start it." />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="serverStart" Content="Start server"
+                                            Click="ServerToggleButton_OnClick" />
+                                </Grid>
+                            </Border>
+
+                            <Grid ColumnDefinitions="3*,*" ColumnSpacing="16">
+                                <!-- Current race -->
+                                <Border Grid.Column="0" Classes="card" Padding="18,16">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Classes="label" Text="Current race" />
+                                            <Border x:Name="LiveRaceStatusChip" Grid.Column="1" Classes="chip">
+                                                <TextBlock x:Name="LiveRaceStatusText" Text="No feed" />
+                                            </Border>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="18">
+                                            <TextBlock x:Name="LiveRaceNumberText"
+                                                       Text="–"
+                                                       FontSize="52"
+                                                       FontWeight="ExtraBold"
+                                                       Foreground="{StaticResource AccentBrush}"
+                                                       VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                                <TextBlock x:Name="LiveRaceTitleText"
+                                                           Text="No race yet"
+                                                           FontSize="22"
+                                                           FontWeight="Bold"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock x:Name="LiveRaceDetailText"
+                                                           Classes="hint"
+                                                           FontSize="13" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Leader -->
+                                <Border Grid.Column="1" Classes="card" Padding="16">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Classes="label" Text="Leader" />
+                                        <TextBlock x:Name="LeaderLapsText" Text="–" FontSize="20" FontWeight="Bold" />
+                                        <StackPanel Spacing="2">
+                                            <TextBlock x:Name="LeaderNameText" FontWeight="SemiBold" FontSize="14"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock x:Name="LeaderDetailText" Classes="hint" FontSize="13"
+                                                       TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Announcement -->
+                            <Border Classes="card" Padding="18,16">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="label" Text="Announcement" />
+                                        <Border x:Name="LiveAnnouncementChip" Grid.Column="1" Classes="chip">
+                                            <TextBlock x:Name="LiveAnnouncementSourceText" Text="From FinishLynx" />
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock x:Name="LiveAnnouncementText"
+                                               FontSize="16"
+                                               FontWeight="Medium"
+                                               LineHeight="23"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Racers -->
+                            <Border Classes="card" Padding="0">
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="16,14">
+                                        <TextBlock Classes="cardTitle" Text="Racers" />
+                                        <TextBlock x:Name="RacersNoteText" Grid.Column="1" Classes="hint"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Background="#FAFBFC"
+                                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                                            BorderThickness="0,1"
+                                            Padding="16,9">
+                                        <Grid ColumnDefinitions="50,46,2*,2*,70,70,84,84" ColumnSpacing="10">
+                                            <Grid.Styles>
+                                                <Style Selector="TextBlock">
+                                                    <Setter Property="FontSize" Value="11" />
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                                                </Style>
+                                            </Grid.Styles>
+                                            <TextBlock Grid.Column="0" Text="PLACE" />
+                                            <TextBlock Grid.Column="1" Text="LANE" />
+                                            <TextBlock Grid.Column="2" Text="SKATER" />
+                                            <TextBlock Grid.Column="3" Text="AFFILIATION" />
+                                            <TextBlock Grid.Column="4" Text="LAPS LEFT" TextAlignment="Right" />
+                                            <TextBlock Grid.Column="5" Text="DELAYED" TextAlignment="Right"
+                                                       ToolTip.Tip="Laps left as shown after the delayed lap display delay" />
+                                            <TextBlock Grid.Column="6" Text="SPLIT" TextAlignment="Right"
+                                                       ToolTip.Tip="Cumulative split time" />
+                                            <TextBlock Grid.Column="7" Text="FINAL" TextAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding RaceRacers}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="local:RaceRacerDisplayRow">
+                                                <Border BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                        BorderThickness="0,0,0,1"
+                                                        Padding="16,9">
+                                                    <Grid ColumnDefinitions="50,46,2*,2*,70,70,84,84" ColumnSpacing="10">
+                                                        <TextBlock Grid.Column="0" Text="{Binding Place}"
+                                                                   FontSize="15" FontWeight="Bold" FontFeatures="+tnum" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Lane}"
+                                                                   FontFeatures="+tnum" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding Name}"
+                                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="3" Text="{Binding Affiliation}"
+                                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="4" Text="{Binding LapsRemaining}"
+                                                                   FontWeight="Bold" FontFeatures="+tnum" TextAlignment="Right"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="5" Text="{Binding DelayedLapsRemaining}"
+                                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                                   FontFeatures="+tnum" TextAlignment="Right"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="6" Text="{Binding Split}" Classes="mono"
+                                                                   TextAlignment="Right" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="7" Text="{Binding FinalTime}" Classes="mono"
+                                                                   FontWeight="SemiBold" TextAlignment="Right"
+                                                                   VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="RacersEmptyText"
+                                               Classes="hint"
+                                               Margin="16,14"
+                                               Text="No racers yet." />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Views -->
+                    <Grid x:Name="ViewsScreen" IsVisible="False"
+                          ColumnDefinitions="300,*" ColumnSpacing="16"
+                          Margin="24,20,24,24">
+                        <!-- View list -->
+                        <Border Grid.Column="0" Classes="card" Padding="8">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,8,10,10">
+                                    <TextBlock Classes="cardTitle" Text="Views" />
+                                    <TextBlock x:Name="ViewCountText" Grid.Column="1" Classes="hint"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                                <ListBox x:Name="LoadedViewsListBox"
+                                         Classes="plain"
+                                         ItemsSource="{Binding LoadedViews}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         SelectionChanged="LoadedViewsListBox_OnSelectionChanged">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="local:ViewListItem">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Subtitle}" Classes="hint mono" FontSize="11"
+                                                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Selected view -->
+                        <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="16">
+                            <Border Grid.Row="0" Classes="card">
+                                <StackPanel Spacing="12">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="SelectedViewTitleText" Classes="screenTitle" />
+                                        <TextBlock x:Name="SelectedViewDescriptionText" Classes="hint" FontSize="13" />
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                        <Border Background="{StaticResource WellBackgroundBrush}"
+                                                BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="12,0"
+                                                Height="36">
+                                            <SelectableTextBlock x:Name="SelectedViewUrlText"
+                                                                 Classes="mono"
+                                                                 FontSize="12"
+                                                                 VerticalAlignment="Center"
+                                                                 TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                        <Button Grid.Column="1" Classes="accent" Height="36"
+                                                Click="CopyViewUrl_OnClick">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <controls:StrokeIcon Data="{StaticResource IconCopy}" Width="15" Height="15"
+                                                                     VerticalAlignment="Center" />
+                                                <TextBlock x:Name="CopyUrlButtonText" Text="Copy URL" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Grid.Column="2" Height="36" Click="OpenViewInBrowser_OnClick">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <controls:StrokeIcon Data="{StaticResource IconExternal}" Width="15" Height="15"
+                                                                     VerticalAlignment="Center" />
+                                                <TextBlock Text="Open in browser" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <TextBlock x:Name="SelectedViewUrlHint"
+                                               Classes="hint"
+                                               Text="Paste this URL into an OBS browser source, or open it on a display. Views only load while the server is running." />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="1" Classes="card" Padding="0">
+                                <DockPanel>
+                                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="16,14">
+                                        <TextBlock Classes="cardTitle" Text="Properties" />
+                                        <TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Center"
+                                                   Text="Save changes to update open views" />
+                                    </Grid>
+                                    <Border DockPanel.Dock="Top"
+                                            Background="#FAFBFC"
+                                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                                            BorderThickness="0,1"
+                                            Padding="16,9">
+                                        <Grid ColumnDefinitions="5*,4*,2*" ColumnSpacing="16">
+                                            <Grid.Styles>
+                                                <Style Selector="TextBlock">
+                                                    <Setter Property="FontSize" Value="11" />
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                                                </Style>
+                                            </Grid.Styles>
+                                            <TextBlock Grid.Column="0" Text="PROPERTY" />
+                                            <TextBlock Grid.Column="1" Text="VALUE" />
+                                            <TextBlock Grid.Column="2" Text="DEFINED IN" />
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock x:Name="PropertiesEmptyText"
+                                               DockPanel.Dock="Top"
+                                               Classes="hint"
+                                               Margin="16,14"
+                                               IsVisible="False"
+                                               Text="This view has no properties of its own." />
+                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsControl ItemsSource="{Binding ViewProperties}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="local:ViewPropertyRow">
+                                                    <Border BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                            BorderThickness="0,0,0,1"
+                                                            Padding="16,10">
+                                                        <Grid ColumnDefinitions="5*,4*,2*" ColumnSpacing="16">
+                                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8"
+                                                                        VerticalAlignment="Center">
+                                                                <SelectableTextBlock Text="{Binding Key}" Classes="mono"
+                                                                                     FontSize="12" FontWeight="Medium"
+                                                                                     VerticalAlignment="Center" />
+                                                                <!-- Help from view.yaml, on hover. -->
+                                                                <Border Classes="helpIcon"
+                                                                        IsVisible="{Binding HasHelp}"
+                                                                        ToolTip.ShowDelay="150">
+                                                                    <ToolTip.Tip>
+                                                                        <TextBlock Text="{Binding Help}"
+                                                                                   TextWrapping="Wrap"
+                                                                                   MaxWidth="340" />
+                                                                    </ToolTip.Tip>
+                                                                    <TextBlock Text="?" />
+                                                                </Border>
+                                                            </StackPanel>
+                                                            <controls:ViewPropertyValueEditor Grid.Column="1"
+                                                                                              VerticalAlignment="Center"
+                                                                                              DataContext="{Binding}" />
+                                                            <Border Grid.Column="2" Classes="chip info"
+                                                                    VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding SourcesSummary}"
+                                                                           TextWrapping="Wrap" />
+                                                            </Border>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </DockPanel>
+                            </Border>
                         </Grid>
-                    </Border>
-                </Grid>
-            </TabItem>
-        </TabControl>
+                    </Grid>
+
+                    <!-- Announcements -->
+                    <ScrollViewer x:Name="AnnouncementsScreen" IsVisible="False">
+                        <StackPanel Margin="24,20,24,24" Spacing="16">
+                            <Border Classes="card" Padding="20,18">
+                                <StackPanel Spacing="10">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Classes="label" Text="On air now" VerticalAlignment="Center" />
+                                        <Border x:Name="OnAirChip" Classes="chip">
+                                            <TextBlock x:Name="OnAirSourceText" Text="From FinishLynx" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock x:Name="OnAirText"
+                                               FontSize="22"
+                                               FontWeight="SemiBold"
+                                               LineHeight="31"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Grid ColumnDefinitions="3*,2*" ColumnSpacing="16">
+                                <!-- Editor -->
+                                <Border Grid.Column="0" Classes="card" VerticalAlignment="Top">
+                                    <StackPanel Spacing="14">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Classes="screenTitle" FontSize="18" Text="Override announcement" />
+                                            <TextBlock Classes="hint" FontSize="13"
+                                                       Text="Replaces the FinishLynx announcement on every view until you clear it. Press Enter for a second line, for example in French." />
+                                        </StackPanel>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Classes="label" Text="Message" />
+                                            <TextBox x:Name="ForcedAnnouncementTextBox"
+                                                     AcceptsReturn="True"
+                                                     TextWrapping="Wrap"
+                                                     MinHeight="120"
+                                                     FontSize="16"
+                                                     Padding="12,10"
+                                                     Watermark="Racing resumes in 10 minutes&#10;Reprise des courses dans 10 minutes" />
+                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+                                            <Button Grid.Column="0" Classes="accent" Content="Put on air"
+                                                    Click="ForcedAnnouncementApply_OnClick" />
+                                            <Button Grid.Column="1" Content="Clear"
+                                                    Click="ForcedAnnouncementClear_OnClick" />
+                                            <Button Grid.Column="3" Click="AnnouncementAddFavourite_OnClick">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <controls:StrokeIcon Data="{StaticResource IconStar}" Width="15" Height="15"
+                                                                         VerticalAlignment="Center" />
+                                                    <TextBlock Text="Save as favourite" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Favourites -->
+                                <Border Grid.Column="1" Classes="card" Padding="8" VerticalAlignment="Top">
+                                    <StackPanel Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto" Margin="10,8,10,8">
+                                            <TextBlock Classes="cardTitle" Text="Favourites" />
+                                            <TextBlock Grid.Column="1" Classes="hint" Text="Click one to load it"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding AnnouncementFavourites}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="local:AnnouncementFavouriteItem">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                                        <Button Classes="favourite" Click="AnnouncementFavourite_OnClick">
+                                                            <StackPanel Spacing="3">
+                                                                <TextBlock Text="{Binding FirstLine}" FontWeight="SemiBold"
+                                                                           FontSize="14" TextWrapping="Wrap" />
+                                                                <TextBlock Text="{Binding OtherLines}" Classes="hint" FontSize="13"
+                                                                           IsVisible="{Binding HasOtherLines}" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <Button Grid.Column="1" Classes="iconOnly"
+                                                                VerticalAlignment="Top" Margin="0,6,0,0"
+                                                                ToolTip.Tip="Remove favourite"
+                                                                Click="AnnouncementRemoveFavourite_OnClick">
+                                                            <controls:StrokeIcon Data="{StaticResource IconClose}" Width="14" Height="14" />
+                                                        </Button>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock x:Name="NoFavouritesText"
+                                                   Classes="hint"
+                                                   Margin="10,0,10,10"
+                                                   Text="Save a message as a favourite to reuse it later." />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+
+                <!-- ===== Unsaved changes ===== -->
+                <Border x:Name="SaveBar"
+                        Grid.Row="1"
+                        IsVisible="False"
+                        Background="{StaticResource SaveBarBackgroundBrush}"
+                        CornerRadius="12"
+                        Margin="24,0,24,16"
+                        Padding="16,10">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                        <TextBlock Text="You have unsaved changes"
+                                   Foreground="#FFFFFF"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="onDark" Content="Discard" Click="DiscardChanges_OnClick" />
+                        <Button Grid.Column="2" Classes="accent" Content="Save changes" Click="SaveChanges_OnClick" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
     </DockPanel>
 </Window>
