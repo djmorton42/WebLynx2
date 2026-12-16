@@ -82,7 +82,7 @@ public class ViewDiscoveryService
             }
         }
 
-        var accum = new Dictionary<string, List<(PropertySource Source, string Value, ViewPropertyType Type)>>(StringComparer.Ordinal);
+        var accum = new Dictionary<string, List<(PropertySource Source, ViewPropertyFileEntry Entry)>>(StringComparer.Ordinal);
         var keyValueHistory = new Dictionary<string, (string firstSource, string firstValue)>(StringComparer.Ordinal);
 
         var sharedPropertiesPath = Path.Combine(_viewsPath, ViewPropertiesFiles.FileName);
@@ -111,36 +111,72 @@ public class ViewDiscoveryService
             _propertyCatalog.Count);
     }
 
-    private void BuildPropertyCatalog(Dictionary<string, List<(PropertySource Source, string Value, ViewPropertyType Type)>> accum)
+    private void BuildPropertyCatalog(Dictionary<string, List<(PropertySource Source, ViewPropertyFileEntry Entry)>> accum)
     {
         foreach (var key in accum.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase))
         {
             var list = accum[key];
-            var effective = list[^1];
+            var effective = list[^1].Entry;
             var sources = new List<PropertySource>();
-            foreach (var (src, _, _) in list)
+            foreach (var (src, _) in list)
             {
                 if (sources.All(s =>
                         !string.Equals(s.PropertiesFilePath, src.PropertiesFilePath, StringComparison.OrdinalIgnoreCase)))
                     sources.Add(src);
             }
 
+            var (type, value, options) = ResolveEnum(key, effective, list);
+            var help = list.LastOrDefault(x => x.Entry.Help is not null).Entry?.Help;
+
             _propertyCatalog.Add(new DiscoveredViewProperty
             {
                 Key = key,
-                Value = effective.Value,
-                Type = effective.Type,
-                Sources = sources
+                Value = value,
+                Type = type,
+                Sources = sources,
+                Options = options,
+                Help = help
             });
 
-            _keyValueStore?.SetValue(key, effective.Value);
+            _keyValueStore?.SetValue(key, value);
         }
+    }
+
+    /// <summary>
+    /// An enum takes its options from the last file that lists any, so an override may set only the value.
+    /// With no options it falls back to a string; a value outside the options falls back to the first option.
+    /// </summary>
+    private (ViewPropertyType Type, string Value, IReadOnlyList<string> Options) ResolveEnum(
+        string key,
+        ViewPropertyFileEntry effective,
+        List<(PropertySource Source, ViewPropertyFileEntry Entry)> list)
+    {
+        if (effective.Type != ViewPropertyType.Enum)
+            return (effective.Type, effective.Value, Array.Empty<string>());
+
+        var options = list.LastOrDefault(x => x.Entry.Options.Count > 0).Entry?.Options ?? Array.Empty<string>();
+        if (options.Count == 0)
+        {
+            _logger.LogWarning("Enum property '{Key}' has no options; treating as string", key);
+            return (ViewPropertyType.String, effective.Value, Array.Empty<string>());
+        }
+
+        if (options.Contains(effective.Value, StringComparer.Ordinal))
+            return (ViewPropertyType.Enum, effective.Value, options);
+
+        _logger.LogWarning(
+            "Value '{Value}' for enum property '{Key}' is not one of [{Options}]; using '{Fallback}'",
+            effective.Value,
+            key,
+            string.Join(", ", options),
+            options[0]);
+        return (ViewPropertyType.Enum, options[0], options);
     }
 
     private void MergePropertiesFile(
         string propertiesFilePath,
         string sourceLabel,
-        Dictionary<string, List<(PropertySource Source, string Value, ViewPropertyType Type)>> accum,
+        Dictionary<string, List<(PropertySource Source, ViewPropertyFileEntry Entry)>> accum,
         Dictionary<string, (string firstSource, string firstValue)> keyValueHistory)
     {
         if (!File.Exists(propertiesFilePath))
@@ -178,11 +214,11 @@ public class ViewDiscoveryService
 
             if (!accum.TryGetValue(entry.Key, out var list))
             {
-                list = new List<(PropertySource Source, string Value, ViewPropertyType Type)>();
+                list = new List<(PropertySource Source, ViewPropertyFileEntry Entry)>();
                 accum[entry.Key] = list;
             }
 
-            list.Add((src, entry.Value, entry.Type));
+            list.Add((src, entry));
             _logger.LogDebug("Loaded key-value from {Source}: {Key} = {Value} ({Type})", sourceLabel, entry.Key, entry.Value, entry.Type);
         }
 

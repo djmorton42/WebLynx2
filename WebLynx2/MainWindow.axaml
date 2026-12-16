@@ -397,13 +397,35 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="local:ViewPropertyRow">
                                     <Grid ColumnDefinitions="2*,2*,3*"
-                                          ColumnSpacing="6">
-                                        <TextBox Grid.Column="0"
-                                                 Text="{Binding Key}"
-                                                 Watermark="Key"
-                                                 VerticalAlignment="Center"
-                                                 MinHeight="22"
-                                                 IsReadOnly="True" />
+                                          ColumnSpacing="6"
+                                          Background="Transparent"
+                                          ToolTip.Tip="{Binding Help}">
+                                        <Grid Grid.Column="0"
+                                              ColumnDefinitions="*,Auto"
+                                              ColumnSpacing="4">
+                                            <TextBox Grid.Column="0"
+                                                     Text="{Binding Key}"
+                                                     Watermark="Key"
+                                                     VerticalAlignment="Center"
+                                                     MinHeight="22"
+                                                     IsReadOnly="True" />
+                                            <Border Grid.Column="1"
+                                                    IsVisible="{Binding HasHelp}"
+                                                    Width="16"
+                                                    Height="16"
+                                                    CornerRadius="8"
+                                                    BorderThickness="1"
+                                                    BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                                                    VerticalAlignment="Center"
+                                                    Cursor="Help">
+                                                <TextBlock Text="?"
+                                                           FontSize="10"
+                                                           FontWeight="SemiBold"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+                                            </Border>
+                                        </Grid>
                                         <controls:ViewPropertyValueEditor Grid.Column="1"
                                                                             VerticalAlignment="Center"
                                                                             DataContext="{Binding}" />

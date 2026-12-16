@@ -25,6 +25,13 @@
                   VerticalAlignment="Center"
                   MinHeight="22" />
 
+        <ComboBox IsVisible="{Binding IsEnumType}"
+                  ItemsSource="{Binding Options}"
+                  SelectedItem="{Binding EnumValue, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Center"
+                  MinHeight="22" />
+
         <Grid IsVisible="{Binding IsColorType}"
               ColumnDefinitions="*,Auto"
               ColumnSpacing="6">

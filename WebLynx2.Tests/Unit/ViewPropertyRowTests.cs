@@ -16,4 +16,30 @@ public class ViewPropertyRowTests
         row.IntegerValue = 750;
         Assert.Equal("750", row.Value);
     }
+
+    [Fact]
+    public void EnumValue_IgnoresNullAndUnknownSelections()
+    {
+        var row = new ViewPropertyRow("sortOrder", "place", ViewPropertyType.Enum, null, ["place", "lane"], "help");
+
+        Assert.Equal("place", row.EnumValue);
+        row.EnumValue = null;
+        Assert.Equal("place", row.Value);
+        row.EnumValue = "bogus";
+        Assert.Equal("place", row.Value);
+        row.EnumValue = "lane";
+        Assert.Equal("lane", row.Value);
+        Assert.True(row.IsEnumType);
+        Assert.True(row.HasHelp);
+    }
+
+    [Fact]
+    public void Help_BlankIsTreatedAsNone()
+    {
+        var row = new ViewPropertyRow("k", "v", ViewPropertyType.String, null, help: "  ");
+
+        Assert.Null(row.Help);
+        Assert.False(row.HasHelp);
+        Assert.Null(row.EnumValue);
+    }
 }

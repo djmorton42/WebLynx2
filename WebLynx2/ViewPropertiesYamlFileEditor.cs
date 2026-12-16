@@ -94,6 +94,7 @@ public static class ViewPropertiesYamlFileEditor
             ViewPropertyType.Integer => "integer",
             ViewPropertyType.Boolean => "boolean",
             ViewPropertyType.Color => "color",
+            ViewPropertyType.Enum => "enum",
             _ => "string"
         };
 
@@ -110,10 +111,16 @@ public static class ViewPropertiesYamlFileEditor
         public List<ViewPropertyYamlItem>? Properties { get; set; }
     }
 
+    /// <summary>
+    /// Every field the parser reads must be declared here, or a save would drop it from the file.
+    /// <see cref="Upsert"/> changes only type and value; options and help pass through unchanged.
+    /// </summary>
     private sealed class ViewPropertyYamlItem
     {
         public string Key { get; set; } = string.Empty;
         public string Type { get; set; } = "string";
         public object? Value { get; set; }
+        public List<object?>? Options { get; set; }
+        public string? Help { get; set; }
     }
 }

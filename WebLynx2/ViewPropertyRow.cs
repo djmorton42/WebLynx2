@@ -27,8 +27,12 @@ public sealed class ViewPropertyRow : INotifyPropertyChanged
         string initialKey,
         string initialValue,
         ViewPropertyType type,
-        IReadOnlyList<PropertySource>? initialSources)
+        IReadOnlyList<PropertySource>? initialSources,
+        IReadOnlyList<string>? options = null,
+        string? help = null)
     {
+        Options = options is { Count: > 0 } ? options.ToArray() : Array.Empty<string>();
+        Help = string.IsNullOrWhiteSpace(help) ? null : help;
         InitialKey = initialKey;
         InitialType = type;
         InitialSources = initialSources is { Count: > 0 }
@@ -38,6 +42,14 @@ public sealed class ViewPropertyRow : INotifyPropertyChanged
         _value = initialValue;
         _type = type;
     }
+
+    /// <summary>Allowed values for an enum property; empty for other types.</summary>
+    public IReadOnlyList<string> Options { get; }
+
+    /// <summary>Description of the property from <c>view.yaml</c>; null when none is given.</summary>
+    public string? Help { get; }
+
+    public bool HasHelp => Help is not null;
 
     public string SourcesSummary =>
         InitialSources.Count == 0
@@ -57,6 +69,7 @@ public sealed class ViewPropertyRow : INotifyPropertyChanged
             OnPropertyChanged(nameof(IsIntegerType));
             OnPropertyChanged(nameof(IsBooleanType));
             OnPropertyChanged(nameof(IsColorType));
+            OnPropertyChanged(nameof(IsEnumType));
         }
     }
 
@@ -64,6 +77,7 @@ public sealed class ViewPropertyRow : INotifyPropertyChanged
     public bool IsIntegerType => Type == ViewPropertyType.Integer;
     public bool IsBooleanType => Type == ViewPropertyType.Boolean;
     public bool IsColorType => Type == ViewPropertyType.Color;
+    public bool IsEnumType => Type == ViewPropertyType.Enum;
 
     public IReadOnlyList<string> BooleanOptions => BooleanChoices;
 
@@ -88,7 +102,23 @@ public sealed class ViewPropertyRow : INotifyPropertyChanged
                 return;
             _value = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(EnumValue));
             NotifyColorPresentationChanged();
+        }
+    }
+
+    /// <summary>
+    /// Selection for the enum dropdown. Every row's editor holds a hidden dropdown, which reports null
+    /// when the value is not among its options; null and unknown values leave <see cref="Value"/> unchanged.
+    /// </summary>
+    public string? EnumValue
+    {
+        get => Options.Contains(Value, StringComparer.Ordinal) ? Value : null;
+        set
+        {
+            if (value is null || !Options.Contains(value, StringComparer.Ordinal))
+                return;
+            Value = value;
         }
     }
 
