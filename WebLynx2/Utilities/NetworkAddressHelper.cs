@@ -30,6 +30,34 @@ public static class NetworkAddressHelper
     }
 
     /// <summary>
+    /// Returns the IPv4 addresses on operational adapters, network addresses first and loopback last.
+    /// </summary>
+    public static IReadOnlyList<NetworkAddressEntry> GetLocalIPv4Entries()
+    {
+        var result = new List<NetworkAddressEntry>();
+        foreach (var (adapterName, address) in EnumerateLocalIPv4Addresses())
+            result.Add(new NetworkAddressEntry(address.ToString(), adapterName, IPAddress.IsLoopback(address)));
+
+        // Real adapters first, so the address suggested for FinishLynx is not a VM or container bridge.
+        result.Sort(static (a, b) =>
+        {
+            var rank = Rank(a).CompareTo(Rank(b));
+            return rank != 0 ? rank : string.Compare(a.Adapter, b.Adapter, StringComparison.OrdinalIgnoreCase);
+        });
+
+        return result;
+
+        static int Rank(NetworkAddressEntry e) => e.IsLoopback ? 2 : IsLikelyVirtualAdapter(e.Adapter) ? 1 : 0;
+    }
+
+    private static readonly string[] VirtualAdapterPrefixes =
+        ["bridge", "vmnet", "vboxnet", "utun", "docker", "veth", "br-", "virbr", "vethernet", "virtualbox", "vmware", "hyper-v"];
+
+    /// <summary>True for adapter names that virtual machines, containers and VPNs usually create.</summary>
+    public static bool IsLikelyVirtualAdapter(string adapterName) =>
+        VirtualAdapterPrefixes.Any(p => adapterName.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
     /// Builds a Kestrel listen URL for a port and optional bind address.
     /// Null/empty/"*" binds all IPv4 interfaces (0.0.0.0).
     /// </summary>

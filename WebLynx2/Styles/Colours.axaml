@@ -1,0 +1,83 @@
+<!-- All colours of the app. The palette is GcpvLynx's (GcpvLynx.App/Styles/Colours.axaml), so the two apps look related.
+     Use them with {StaticResource NameBrush}. MainWindow.axaml.cs sets the few status colours that change at run time. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Main text and values: the navy of the logo. -->
+    <SolidColorBrush x:Key="TextStrongBrush" Color="#13202E" />
+    <!-- Labels, captions, hints and secondary values. -->
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#5B6775" />
+    <!-- The accent: the logo blue, dark enough for white text (4.9:1). App.axaml gives it to the Fluent theme. -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#1777B0" />
+    <!-- Accent text on a light blue background (the selected nav item and view). -->
+    <SolidColorBrush x:Key="AccentStrongBrush" Color="#12608F" />
+    <!-- A selected item: the soft ice blue of GcpvLynx's selected rows. -->
+    <SolidColorBrush x:Key="SelectedBackgroundBrush" Color="#D6ECF9" />
+    <!-- An item under the pointer. -->
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#EEF5FB" />
+
+    <!-- The window behind the cards. -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F0F3F6" />
+    <!-- The navigation rail on the left. -->
+    <SolidColorBrush x:Key="RailBackgroundBrush" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
+    <!-- A read-only value box, such as a view URL or a network address. -->
+    <SolidColorBrush x:Key="WellBackgroundBrush" Color="#F3F6F9" />
+    <!-- Lines between areas, and card borders. -->
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#DCE3EA" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#D5DCE4" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#C3CCD6" />
+
+    <!-- The status band: a gradient from the logo blue (the accent) to the logo navy, as on GcpvLynx's meet bar. The blocks on it are white cards. -->
+    <LinearGradientBrush x:Key="BarBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Offset="0" Color="#1777B0" />
+        <GradientStop Offset="1" Color="#13202E" />
+    </LinearGradientBrush>
+    <!-- The race clock when no race data is coming in. -->
+    <SolidColorBrush x:Key="BarMutedTextBrush" Color="#B4C2D3" />
+
+    <!-- The unsaved-changes bar. -->
+    <SolidColorBrush x:Key="SaveBarBackgroundBrush" Color="#13202E" />
+    <SolidColorBrush x:Key="SaveBarBorderBrush" Color="#46525F" />
+
+    <!-- Secondary buttons: white with a thin border and navy text, as in GcpvLynx. These keys replace the theme's own button colours. -->
+    <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#EAF4FB" />
+    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#D6ECF9" />
+    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#F5F7F9" />
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#C3CCD6" />
+    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#7FB3D6" />
+    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#5C9CC8" />
+    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#DCE3EA" />
+    <SolidColorBrush x:Key="ButtonForeground" Color="#13202E" />
+    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#13202E" />
+    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#13202E" />
+    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#8A94A0" />
+
+    <!-- Neutral chips, such as "Shared" or "From FinishLynx". -->
+    <SolidColorBrush x:Key="NeutralBackgroundBrush" Color="#E8ECF0" />
+    <SolidColorBrush x:Key="NeutralTextBrush" Color="#3D4854" />
+
+    <!-- Info chips, such as the view a property comes from. -->
+    <SolidColorBrush x:Key="InfoTextBrush" Color="#0B4F7C" />
+    <SolidColorBrush x:Key="InfoBackgroundBrush" Color="#E6F2FB" />
+
+    <!-- Success: a race that is running, and a connected channel. -->
+    <SolidColorBrush x:Key="SuccessTextBrush" Color="#1E6B34" />
+    <SolidColorBrush x:Key="SuccessBackgroundBrush" Color="#E3F4E8" />
+    <SolidColorBrush x:Key="SuccessDotBrush" Color="#2E9E57" />
+
+    <!-- Warning: the announcement override, and a channel waiting for FinishLynx. -->
+    <SolidColorBrush x:Key="WarningTextBrush" Color="#6B4800" />
+    <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#FFF1CC" />
+    <SolidColorBrush x:Key="WarningBorderBrush" Color="#F0D58A" />
+    <SolidColorBrush x:Key="WarningDotBrush" Color="#D99400" />
+
+    <!-- A stopped channel. -->
+    <SolidColorBrush x:Key="OffDotBrush" Color="#9AA8B8" />
+
+    <!-- The Stop server button. -->
+    <SolidColorBrush x:Key="DangerTextBrush" Color="#B42318" />
+    <!-- The Start server button. -->
+    <SolidColorBrush x:Key="StartButtonBrush" Color="#1E7A3C" />
+    <SolidColorBrush x:Key="StartButtonPointerOverBrush" Color="#18652F" />
+</ResourceDictionary>

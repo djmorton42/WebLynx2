@@ -42,4 +42,27 @@ public class NetworkAddressHelperTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             NetworkAddressHelper.GetKestrelUrl(port, "127.0.0.1"));
     }
+
+    [Theory]
+    [InlineData("bridge100", true)]
+    [InlineData("vEthernet (WSL)", true)]
+    [InlineData("VMware Network Adapter VMnet8", true)]
+    [InlineData("utun3", true)]
+    [InlineData("en0", false)]
+    [InlineData("Ethernet", false)]
+    [InlineData("Wi-Fi", false)]
+    public void IsLikelyVirtualAdapter_RecognisesVirtualAdapterNames(string adapterName, bool expected)
+    {
+        Assert.Equal(expected, NetworkAddressHelper.IsLikelyVirtualAdapter(adapterName));
+    }
+
+    [Fact]
+    public void GetLocalIPv4Entries_ListsLoopbackLast()
+    {
+        var entries = NetworkAddressHelper.GetLocalIPv4Entries();
+
+        var firstLoopback = entries.ToList().FindIndex(e => e.IsLoopback);
+        if (firstLoopback >= 0)
+            Assert.All(entries.Skip(firstLoopback), e => Assert.True(e.IsLoopback));
+    }
 }
