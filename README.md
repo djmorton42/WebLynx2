@@ -178,7 +178,7 @@ Set **Lynx people file** on the Settings page to the FinishLynx `Lynx.ppl` file.
 
 ## Building from source
 
-WebLynx2 is a .NET 9 desktop app built with Avalonia. You need the .NET 9 SDK.
+WebLynx2 is a .NET 10 desktop app built with Avalonia. You need the .NET 10 SDK.
 
 ```bash
 dotnet run --project WebLynx2/WebLynx2.csproj     # run
