@@ -245,7 +245,7 @@ Fields on each racer:
 | Field | Meaning |
 | --- | --- |
 | `lane`, `id`, `name`, `affiliation` | From the FinishLynx start list |
-| `roster` | Relay team members: `{ id, firstName, lastName }`. Filled in from the Lynx people file. |
+| `roster` | Relay team members: `{ id, firstName, lastName }`. Usually empty. See [Relay rosters](../README.md#relay-rosters). |
 | `placeText` | Place as FinishLynx sends it (`"1"`, `"2"` or a code such as `"DNF"`) |
 | `cumulativeSplitTime`, `lastSplitTime`, `bestSplitTime` | Split times |
 | `lapsRemaining` | Laps remaining as FinishLynx reports it |

@@ -104,7 +104,7 @@ When you change a setting, a bar appears with **Save changes** and **Discard**. 
 - **Delayed lap display.** FinishLynx lowers a competitor's lap count as soon as they cross the line. This setting is how many seconds views that use the delayed count keep showing the old number. This stops a lap counter from changing while the competitor is still passing it.
 - **Server.** The clock, results and web ports. Stop the server to change them. **This computer's addresses** lists the IP addresses to enter in FinishLynx and to use in browsers on other computers.
 - **FinishLynx files**
-  - **Lynx people file.** The FinishLynx `Lynx.ppl` file. WebLynx2 uses it to find the names of the members of each relay team.
+  - **Lynx people file** (optional, specialized). Leave this blank unless you use the relay roster feature described under [Relay rosters](#relay-rosters).
   - **Unofficial results folder.** The folder where FinishLynx writes `.lif` result files. WebLynx2 checks it for new results at the interval set in **Check for new results every**.
   - **File encoding.** The text encoding of the `.lif` files. `ISO-8859-1` matches typical FinishLynx output.
   - **Official results folder** isn't used yet.
@@ -160,6 +160,14 @@ By default WebLynx2 serves the `Views` folder next to the program. To serve a di
 ```
 
 Use a full path, or a path relative to the program folder. In JSON, write each backslash in a Windows path twice.
+
+## Relay rosters
+
+This is an optional, specialized feature. Most users can skip it.
+
+Normally a relay team arrives from FinishLynx with only a team name. WebLynx2 can also send the names of the team members to views, if the start list follows this convention: the relay entry's first name holds the members' FinishLynx IDs between `|` characters, for example `|104|245|` with the last name `Team Red`.
+
+Set **Lynx people file** on the Settings page to the FinishLynx `Lynx.ppl` file. WebLynx2 looks up each ID in that file and gives views the team name `Team Red` and a `roster` list with each member's name. Entries that don't follow the convention are shown as FinishLynx sends them.
 
 ## Troubleshooting
 
